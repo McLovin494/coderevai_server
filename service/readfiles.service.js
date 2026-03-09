@@ -13,7 +13,6 @@ const INCLUDE = [
   "**/*.env.example",
 ];
 
-// Files to always skip
 const IGNORE = [
   "**/node_modules/**",
   "**/.git/**",
@@ -21,7 +20,7 @@ const IGNORE = [
   "**/build/**",
   "**/.next/**",
   "**/*.min.js",
-  "**/*.lock", // package-lock.json, yarn.lock
+  "**/*.lock",
   "**/*.log",
   "**/__pycache__/**",
 ];
@@ -38,10 +37,8 @@ export async function readRepoFiles(repoDir) {
     for (const file of files) {
       const content = fs.readFileSync(file, "utf-8");
 
-      // Skip empty files
       if (content.trim().length === 0) continue;
 
-      // Skip huge files (generated, minified, etc.)
       if (content.length > 100_000) continue;
 
       docs.push(

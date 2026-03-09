@@ -1,16 +1,15 @@
 import dotenv from "dotenv";
 dotenv.config();
-import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
+import { NomicEmbeddings } from "@langchain/nomic";
 import { QdrantVectorStore } from "@langchain/qdrant";
 import { GoogleGenAI } from "@google/genai";
 
 export const chatService = async (repoId, question) => {
-  const embeddings = new GoogleGenerativeAIEmbeddings({
-    apiKey: process.env.GEMINI_API_KEY,
-    modelName: "gemini-embedding-001",
+  const embeddings = new NomicEmbeddings({
+    apiKey: process.env.NOMIC,
+    modelName: "nomic-embed-text-v1.5",
   });
 
-  // 1. connect to the repo's collection
   const vectorStore = await QdrantVectorStore.fromExistingCollection(
     embeddings,
     {
@@ -20,15 +19,12 @@ export const chatService = async (repoId, question) => {
     },
   );
 
-  // 2. find relevant chunks
   const results = await vectorStore.similaritySearch(question, 10);
-  console.log("METADATA SAMPLE:", results[0]?.metadata); // add this to see what keys exist
-  // 3. build context
+  console.log("METADATA SAMPLE:", results[0]?.metadata);
   const context = results
     .map((r) => `// File: ${r.metadata.filePath}\n${r.pageContent}`)
     .join("\n\n---\n\n");
 
-  // 4. ask Gemini — new SDK syntax
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
   const response = await ai.models.generateContent({
